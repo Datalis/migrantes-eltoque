@@ -27,7 +27,7 @@ export const TYPE_ILLUSTRATIONS: Record<string, Illustration | null> = {
 	// Lupa
 	desaparicion: 'desaparicion',
 	desapariciones: 'desaparicion',
-	// Mensaje en una botella
+	// Salvavidas
 	rescate: 'rescates',
 	rescates: 'rescates',
 	// Celda
@@ -59,7 +59,7 @@ export const TYPE_ILLUSTRATIONS: Record<string, Illustration | null> = {
 	retornos: 'repatriacion',
 	llegada: 'repatriacion',
 	llegadas: 'repatriacion',
-	// Salvavidas
+	// Mensaje en una botella
 	transferencia: 'transferencia',
 	transferencias: 'transferencia',
 	traslado: 'transferencia',
