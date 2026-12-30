@@ -8,6 +8,19 @@ export function trimString(s: string) {
 	return s.substring(l, r + 1);
 }
 
+const HTML_ESCAPES: Record<string, string> = {
+	'&': '&amp;',
+	'<': '&lt;',
+	'>': '&gt;',
+	'"': '&quot;',
+	"'": '&#39;'
+};
+
+/** Escapa un valor para insertarlo como texto en HTML; `null`/`undefined` dan ''. */
+export function escapeHtml(value: unknown): string {
+	return String(value ?? '').replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+}
+
 export function normalizeText(s: string) {
 	return s
 		.normalize('NFD')

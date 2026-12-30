@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolveTypes } from '$lib/data/irmc';
 	import type { RiskEvent } from '../../../routes/riesgo/+page.server';
 
 	export let events: RiskEvent[] = [];
@@ -13,7 +14,7 @@
 			acc.deaths += e.deaths;
 			acc.missing += e.missingsNo;
 			if (e.country) acc.countries.add(e.country);
-			if (e.eventType) acc.types.add(e.eventType);
+			for (const { type } of resolveTypes(e.eventType)) acc.types.add(type);
 			return acc;
 		},
 		{
