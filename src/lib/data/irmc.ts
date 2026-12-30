@@ -177,6 +177,21 @@ export function labelForType(normalizedType: string): string {
 }
 
 /**
+ * Etiquetas (en minúscula) de los tipos con una severidad dada, sin repetir
+ * singular y plural. Sale de `SEVERITY`, de modo que la nota metodológica de
+ * `/riesgo` siempre coincide con los pesos que usa el cálculo.
+ */
+export function typeLabelsBySeverity(s: Severity): string[] {
+	const isPlural = (key: string) =>
+		(key.endsWith('s') && key.slice(0, -1) in SEVERITY) ||
+		(key.endsWith('es') && key.slice(0, -2) in SEVERITY);
+	const labels = Object.keys(SEVERITY)
+		.filter((key) => SEVERITY[key] === s && !isPlural(key))
+		.map((key) => labelForType(key).toLowerCase());
+	return [...new Set(labels)];
+}
+
+/**
  * Descompone el tipo de un evento en sus sub-tipos reconocidos.
  *
  * Una misma celda puede traer varios tipos juntos, separados por `;`, `,` o

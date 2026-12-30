@@ -10,29 +10,44 @@
 	let chart: any;
 	let container: HTMLDivElement;
 
-	const buildData = () =>
-		series.map((m) => ({
-			y: parseFloat(m.irmc.toFixed(4)),
-			name: m.label,
-			key: m.key,
-			marker: {
-				radius: m.key === selectedKey ? 7 : 4,
-				fillColor: m.classification.color,
-				lineColor: '#201f25',
-				lineWidth: m.key === selectedKey ? 2 : 1
-			}
-		}));
+	const buildData = (months: MonthlyIrmc[], selected: string | null) =>
+		months.map((m) => {
+			const isSelected = m.key === selected;
+			return {
+				y: parseFloat(m.irmc.toFixed(4)),
+				name: m.label,
+				key: m.key,
+				marker: {
+					// Highcharts oculta los puntos cuando no caben (móvil); el mes
+					// seleccionado se muestra siempre.
+					enabled: isSelected || undefined,
+					radius: isSelected ? 7 : 3,
+					fillColor: m.classification.color,
+					lineColor: '#201f25',
+					lineWidth: isSelected ? 2 : 1
+				}
+			};
+		});
+
+	// Nombre del nivel a la derecha, fuera del área de la línea, para que los
+	// datos no lo tapen.
+	const band = (from: number, to: number, color: string, text: string, textColor: string) => ({
+		from,
+		to,
+		color,
+		label: { text, align: 'right' as const, textAlign: 'left' as const, x: 8, style: { color: textColor } }
+	});
 
 	const plotBands = [
-		{ from: 0, to: 0.25, color: 'rgba(120,86,255,0.04)', label: { text: 'Bajo', style: { color: '#9b95c9' } } },
-		{ from: 0.25, to: 0.5, color: 'rgba(245,197,24,0.12)', label: { text: 'Moderado', style: { color: '#b08a00' } } },
-		{ from: 0.5, to: 0.75, color: 'rgba(226,59,59,0.10)', label: { text: 'Alto', style: { color: '#c0392b' } } },
-		{ from: 0.75, to: 1, color: 'rgba(59,91,219,0.12)', label: { text: 'Extremo', style: { color: '#3b5bdb' } } }
+		band(0, 0.25, 'rgba(120,86,255,0.04)', 'Bajo', '#6f68a8'),
+		band(0.25, 0.5, 'rgba(245,197,24,0.12)', 'Moderado', '#8a6c00'),
+		band(0.5, 0.75, 'rgba(226,59,59,0.10)', 'Alto', '#c0392b'),
+		band(0.75, 1, 'rgba(59,91,219,0.12)', 'Extremo', '#3b5bdb')
 	];
 
 	onMount(() => {
 		chart = Highcharts.chart({
-			chart: { renderTo: container, backgroundColor: 'transparent', spacingTop: 16 },
+			chart: { renderTo: container, backgroundColor: 'transparent', spacingTop: 16, marginRight: 76 },
 			title: { text: '' },
 			credits: { enabled: false },
 			legend: { enabled: false },
@@ -75,14 +90,14 @@
 					states: { hover: { lineWidth: 3 } }
 				}
 			},
-			series: [{ type: 'line', name: 'IRMC', data: buildData() }]
+			series: [{ type: 'line', name: 'IRMC', data: buildData(series, selectedKey) }]
 		});
 	});
 
 	// Re-render de marcadores al cambiar la serie o el mes seleccionado.
 	$: if (chart && series) {
 		chart.xAxis[0].setCategories(series.map((m) => m.label), false);
-		chart.series[0].setData(buildData(), true);
+		chart.series[0].setData(buildData(series, selectedKey), true);
 	}
 </script>
 

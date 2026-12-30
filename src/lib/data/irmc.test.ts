@@ -8,6 +8,7 @@ import {
 	resolveTypes,
 	SEVERITY,
 	severityOf,
+	typeLabelsBySeverity,
 	TYPE_LABELS,
 	type MigrationEvent
 } from './irmc';
@@ -114,6 +115,20 @@ describe('labelForType', () => {
 		for (const key of Object.keys(SEVERITY)) {
 			expect(TYPE_LABELS[key], `falta etiqueta para "${key}"`).toBeDefined();
 		}
+	});
+});
+
+describe('typeLabelsBySeverity', () => {
+	it('refleja los pesos del cálculo', () => {
+		expect(typeLabelsBySeverity(3)).toEqual(expect.arrayContaining(['rescate', 'secuestro']));
+		expect(typeLabelsBySeverity(2)).toContain('deportación');
+		expect(typeLabelsBySeverity(1)).toContain('intercepción');
+	});
+
+	it('no repite plurales ni variantes', () => {
+		expect(typeLabelsBySeverity(3)).not.toContain('muertes');
+		expect(typeLabelsBySeverity(2).filter((l) => l.startsWith('detenci'))).toEqual(['detención']);
+		expect(typeLabelsBySeverity(1)).not.toContain('repatriaciones');
 	});
 });
 

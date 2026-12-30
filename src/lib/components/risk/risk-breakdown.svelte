@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MonthlyIrmc } from '$lib/data/irmc';
+	import { labelForType, type MonthlyIrmc } from '$lib/data/irmc';
 
 	export let month: MonthlyIrmc | null = null;
 
@@ -21,8 +21,8 @@
 			<tbody>
 				{#each month.byType as row}
 					<tr class="border-b border-gray/50">
-						<td class="py-2 pr-4 capitalize">
-							{row.type}
+						<td class="py-2 pr-4">
+							{labelForType(row.type)}
 							<span class="text-dark/50 ml-1">· {SEV_LABEL[row.s]}</span>
 						</td>
 						<td class="py-2 px-2 text-right">{row.n}</td>

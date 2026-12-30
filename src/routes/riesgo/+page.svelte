@@ -6,6 +6,7 @@
 	import RiskImpact from '$lib/components/risk/risk-impact.svelte';
 	import RiskBreakdown from '$lib/components/risk/risk-breakdown.svelte';
 	import Map from '$lib/components/map.svelte';
+	import { typeLabelsBySeverity } from '$lib/data/irmc';
 
 	export let data: PageData;
 
@@ -76,7 +77,7 @@
 
 		<section class="mb-12">
 			<h2 class="text-xl font-bold mb-4">Evolución mensual del IRMC</h2>
-			<div class="bg-white rounded-2xl p-4 shadow-sm">
+			<div class="bg-[#fff] rounded-2xl p-4 shadow-sm">
 				<RiskChart {series} {selectedKey} />
 			</div>
 		</section>
@@ -109,9 +110,10 @@
 		<section class="text-sm text-dark/60 border-t border-gray pt-6">
 			<h3 class="font-semibold text-dark mb-2">Nota metodológica</h3>
 			<p class="mb-2">
-				Pesos de severidad (juicio experto): <b>alta (3)</b> muerte, desaparición, naufragio;
-				<b>media (2)</b> rescate, secuestro, detención, intercepción; <b>baja (1)</b> repatriación,
-				deportación, expulsión, transferencia, llegada. Los incidentes sin tipo clasificable se
+				Pesos de severidad (juicio experto): <b>alta (3)</b>
+				{typeLabelsBySeverity(3).join(', ')}; <b>media (2)</b>
+				{typeLabelsBySeverity(2).join(', ')}; <b>baja (1)</b>
+				{typeLabelsBySeverity(1).join(', ')}. Los incidentes sin tipo clasificable se
 				excluyen del cálculo.
 			</p>
 			<p>
