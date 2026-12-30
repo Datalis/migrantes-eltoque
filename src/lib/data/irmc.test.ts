@@ -67,6 +67,16 @@ describe('normalizeType / severityOf', () => {
 		expect(severityOf('conflictos de integración')).toBe(1);
 		expect(severityOf('desamparo institucional')).toBe(1);
 	});
+
+	it('asigna severidad a los tipos añadidos en diciembre', () => {
+		expect(severityOf('Proceso penal')).toBe(2);
+		expect(severityOf('Tráfico de personas')).toBe(2);
+		expect(severityOf('Deportaciones a terceros países')).toBe(3);
+	});
+
+	it('«salida irregular» sigue sin severidad (gravedad por decidir)', () => {
+		expect(severityOf('salida irregular')).toBeNull();
+	});
 });
 
 describe('resolveTypes (eventos compuestos)', () => {
@@ -95,6 +105,22 @@ describe('resolveTypes (eventos compuestos)', () => {
 		expect(severityOf('detención, muerte')).toBe(3);
 		expect(severityOf('detención; deportación')).toBe(2);
 		expect(severityOf('foo; bar')).toBeNull();
+	});
+});
+
+describe('resolveTypes (grafías alternativas)', () => {
+	it.each([
+		['Detención penal', 'Proceso penal'],
+		['Vulneración a la integridad', 'Vulneración de la integridad'],
+		['Deportación a terceros países', 'Deportaciones a terceros países'],
+		['Deportación a tercer país', 'Deportaciones a terceros países'],
+		['Deportación a un tercer país', 'Deportaciones a terceros países']
+	])('«%s» resuelve igual que «%s»', (alias, canonical) => {
+		const expected = resolveTypes(canonical);
+		expect(expected).toHaveLength(1);
+		expect(resolveTypes(alias)).toEqual(expected);
+		// Juntas en una misma celda cuentan una sola vez.
+		expect(resolveTypes(`${alias}; ${canonical}`)).toEqual(expected);
 	});
 });
 
