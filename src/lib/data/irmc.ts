@@ -63,6 +63,7 @@ export const SEVERITY: Record<string, Severity> = {
 	secuestros: 3,
 	'violencia sexual': 3,
 	'trata de personas': 3,
+	'deportaciones a terceros paises': 3,
 	// Media (2): afectación o riesgo serio a la integridad física.
 	deteneccion: 2, // tolerancia a typo
 	detencion: 2,
@@ -72,6 +73,8 @@ export const SEVERITY: Record<string, Severity> = {
 	deportaciones: 2,
 	'vulneracion de la integridad': 2,
 	heridos: 2,
+	'proceso penal': 2,
+	'trafico de personas': 2, // distinto de «trata de personas» (alta)
 	// Baja (1): impactos administrativos sin daño físico.
 	repatriacion: 1,
 	repatriaciones: 1,
@@ -93,6 +96,18 @@ export const SEVERITY: Record<string, Severity> = {
 	asentamiento: 1,
 	'conflictos de integracion': 1,
 	'desamparo institucional': 1
+};
+
+/**
+ * Grafías alternativas de un mismo tipo de evento, llevadas a su clave canónica
+ * en `SEVERITY`. Claves y valores están normalizados con `normalizeType`.
+ */
+export const TYPE_ALIASES: Record<string, string> = {
+	'detencion penal': 'proceso penal',
+	'vulneracion a la integridad': 'vulneracion de la integridad',
+	'deportacion a terceros paises': 'deportaciones a terceros paises',
+	'deportacion a tercer pais': 'deportaciones a terceros paises',
+	'deportacion a un tercer pais': 'deportaciones a terceros paises'
 };
 
 /** Peso máximo de severidad: define el techo teórico del IRMC bruto (sección 4e). */
@@ -120,6 +135,7 @@ export const TYPE_LABELS: Record<string, string> = {
 	secuestros: 'Secuestros',
 	'violencia sexual': 'Violencia sexual',
 	'trata de personas': 'Trata de personas',
+	'deportaciones a terceros paises': 'Deportaciones a terceros países',
 	deteneccion: 'Detención',
 	detencion: 'Detención',
 	detenciones: 'Detenciones',
@@ -128,6 +144,8 @@ export const TYPE_LABELS: Record<string, string> = {
 	deportaciones: 'Deportaciones',
 	'vulneracion de la integridad': 'Vulneración de la integridad',
 	heridos: 'Heridos',
+	'proceso penal': 'Proceso penal',
+	'trafico de personas': 'Tráfico de personas',
 	repatriacion: 'Repatriación',
 	repatriaciones: 'Repatriaciones',
 	intercepcion: 'Intercepción',
@@ -196,7 +214,8 @@ export function resolveTypes(
 	const seen = new Set<string>();
 	const out: { type: string; s: Severity }[] = [];
 	for (const part of eventType.toString().split(/[;,\n]+/)) {
-		const type = normalizeType(part);
+		const normalized = normalizeType(part);
+		const type = TYPE_ALIASES[normalized] ?? normalized;
 		if (!type || seen.has(type)) continue;
 		const s = SEVERITY[type];
 		if (s == null) continue;
