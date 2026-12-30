@@ -7,6 +7,7 @@ import {
 import { GoogleAuth } from 'google-auth-library';
 import { google } from 'googleapis';
 import { Resend } from 'resend';
+import { denunciaHtml } from './denuncia-email';
 
 const SPREADSHEET_ID = '1rb96kgAuMVclENWvoZTXtXfN1pqWYdT8EifWkprBMMQ';
 
@@ -96,32 +97,14 @@ export const sendMail = async (opts: any) => {
 			// Permite responder directamente al denunciante (si dejó email).
 			replyTo: email ? [email] : undefined,
 			subject: `Nueva denuncia - ${isMissingPerson ? 'Desaparecido' : 'Fallecido'}`,
-			html: `
-        <ul>
-            <li>
-                <span style="font-weight: bold;">Denunciante: </span>
-                <span>${contactName}</span>
-            </li>
-            <li>
-                <span style="font-weight: bold;">Email: </span>
-                <span>${email}</span>
-            </li>
-            <li>
-                <span style="font-weight: bold;">Teléfono: </span>
-                <span>${phone}</span>
-            </li>
-            <li>
-                <span style="font-weight: bold;">Nombre del ${
-									isMissingPerson ? 'desaparecido' : 'fallecido'
-								}: </span>
-                <span>${personName}</span>
-            </li>
-            <li>
-                <span style="font-weight: bold;">Mensaje: </span>
-                <span>${message}</span>
-            </li>
-        </ul>
-        `
+			html: denunciaHtml({
+				personName,
+				contactName,
+				email,
+				phone,
+				message,
+				isMissing: isMissingPerson
+			})
 		});
 
 		// Resend no lanza: devuelve { error }. Lo convertimos en throw para que

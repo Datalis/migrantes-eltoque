@@ -1,9 +1,19 @@
+import { dev } from '$app/environment';
+import { env } from '$env/dynamic/private';
 import { sendMail } from '$lib/data/api';
 import type { RequestHandler } from './$types';
 
-const SECRET_KEY = process.env.SECRET_KEY || '1x0000000000000000000000000000000AA';
+// Clave de prueba de Turnstile: acepta cualquier captcha. Solo en desarrollo; en
+// producción, sin SECRET_KEY, el formulario se rechaza en vez de quedar abierto.
+const TURNSTILE_TEST_KEY = '1x0000000000000000000000000000000AA';
 
 export const POST: RequestHandler = async ({ request }) => {
+	const secretKey = env.SECRET_KEY || (dev ? TURNSTILE_TEST_KEY : '');
+	if (!secretKey) {
+		console.error('Falta SECRET_KEY: no se puede verificar el captcha de /contact');
+		return new Response('Captcha not configured', { status: 500 });
+	}
+
 	const data = await request.formData();
 
 	const isMissing = data.get('is_missing');
@@ -16,7 +26,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const ip = request.headers.get('CF-Connecting-IP');
 
 	const formData = new FormData();
-	formData.append('secret', SECRET_KEY);
+	formData.append('secret', secretKey);
 	formData.append('response', token || '');
 	formData.append('remoteip', ip || '');
 
